@@ -1,1 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="stylesheet" type="text/css" href="css/involuciona.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> FUSIONOMETRO! </title>
+        <style>
+                /* ToDo : Cargar la fuente desde CSS */
+        /* Importar la fuente personalizada */
+        @font-face {
+            font-family: 'PressStart2P'; /* Nombre que le das a la fuente */
+            src: url('fonts/PressStart2P.ttf') format('truetype'); /* Ruta a tu archivo .ttf */
+            font-weight: normal;
+            font-style: normal;
+        }
 
+        body {
+            background-color: #333; /* Un fondo oscuro para contrastar con el texto blanco */
+            color: white; /* Texto blanco */
+            font-family: 'PressStart2P', monospace; /* Usa la fuente personalizada */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input[type="number"] {
+            width: 150px;
+            background-color: #444; /* Fondo oscuro para los inputs */
+            color: white; /* Texto blanco en los inputs */
+            border: 1px solid #555; /* Borde más oscuro */
+        }
+                input[type="submit"] {
+            background-color: #555; /* Fondo oscuro para el botón */
+            color: white; /* Texto blanco en el botón */
+            border: 1px solid #666; /* Borde más oscuro */
+            padding: 5px 10px; /* Añade un poco de padding */
+            cursor: pointer; /* Cambia el cursor al pasar por encima */
+        }
+
+        fieldset {
+            width: fit-content;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        #resultado {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .precio-opa-rojo {
+            color: red;
+        }
+        .precio-opa-verde {
+            color: green;
+
+                }
+
+        #resultados-caja {
+            width: fit-content;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        #resultados-caja div { /* Estilos para los divs dentro de la caja */
+            margin-bottom: 5px;
+        }
+
+    </style> 
+</head>
+<body>
+    <div class=title>
+    <center><h2>FUSIONOMETRO!</h2></center>
+    </div>
+
+
+    <form id="miFormulario" action="#" method="post">
+        <fieldset>
+            <legend>Valores Financieros</legend>
+
+            <label for="precio-bbva">Precio BBVA:</label>
+            <input type="number" id="precio-bbva" name="precio_bbva" value="11.07" step="0.01" min="0" required><br><br>
+
+            <label for="precio-sab">Precio SAB:</label>
+            <input type="number" id="precio-sab" name="precio_sab" value="2.27" step="0.01" min="0" required><br><br>
+
+            <label for="num-acciones-sab">Número de Acciones SAB:</label>
+            <input type="number" id="num-acciones-sab" name="num_acciones_sab" value="0" min="0" required><br><br>
+
+            <label for="tasa-cambio">Tasa de Cambio:</label>
+            <input type="number" id="tasa-cambio" name="tasa_cambio" value="4.8376" step="0.01" min="0" required><br><br>
+
+            <input type="submit" value="Calcular">
+        </fieldset>
+    </form>
+
+        <div id="resultados-caja">
+                <div id="resultados">
+                        <div id="precio-opa"></div>
+                        <div id="valor-acciones-sab"></div>
+                        <div id="valor-compra-opa"></div>
+                </div>
+        </div>
+
+    <script>
+        const form = document.getElementById('miFormulario');
+        const resultadosDiv = document.getElementById('resultados');
+        const precioOPADiv = document.getElementById('precio-opa');
+        const valorAccionesSABDiv = document.getElementById('valor-acciones-sab');
+        const valorCompraOPADiv = document.getElementById('valor-compra-opa');
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const precioBBVA = parseFloat(document.getElementById('precio-bbva').value);
+            const precioSAB = parseFloat(document.getElementById('precio-sab').value);
+            const numAccionesSAB = parseInt(document.getElementById('num-acciones-sab').value);
+            const tasaCambio = parseFloat(document.getElementById('tasa-cambio').value);
+
+            // Validar que los campos sean números y mayores que cero (excepto numAccionesSAB)
+            if (isNaN(precioBBVA) || isNaN(precioSAB) || isNaN(numAccionesSAB) || isNaN(tasaCambio) || precioBBVA < 0 || precioSAB < 0 || tasaCambio <= 0 || numAccionesSAB < 0) {
+                resultadosDiv.textContent = "Por favor, introduce valores numéricos válidos (Precio BBVA >= 0, Precio SAB >= 0, Número de acciones SAB >= 0 y Tasa de cambio > 0).";
+                return;
+            }
+
+            const precioOPA = precioBBVA / tasaCambio;
+            const valorAccionesSAB = numAccionesSAB * precioSAB;
+            const valorCompraOPA = numAccionesSAB * precioOPA;
+
+            precioOPADiv.textContent = "Precio OPA: " + precioOPA.toFixed(2);
+            valorAccionesSABDiv.textContent = "Valor de las acciones SAB: " + valorAccionesSAB.toFixed(2);
+            valorCompraOPADiv.textContent = "Valor de compra OPA: " + valorCompraOPA.toFixed(2);
+
+            // Añadir clase CSS según la comparación de precios
+            if (precioOPA < precioSAB) {
+                precioOPADiv.classList.remove('precio-opa-verde');
+                precioOPADiv.classList.add('precio-opa-rojo');
+            } else {
+                precioOPADiv.classList.remove('precio-opa-rojo');
+                precioOPADiv.classList.add('precio-opa-verde');
+            }
+
+            // Añadir clase CSS según la comparación del valor de compra OPA
+            if (valorCompraOPA < valorAccionesSAB) {
+                valorCompraOPADiv.classList.remove('precio-opa-verde');
+                valorCompraOPADiv.classList.add('precio-opa-rojo');
+            } else {
+                valorCompraOPADiv.classList.remove('precio-opa-rojo');
+                valorCompraOPADiv.classList.add('precio-opa-verde');
+            }
+        });
+    </script>
+
+</body>
+</html>
