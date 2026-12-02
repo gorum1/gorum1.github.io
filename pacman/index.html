@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b1b">
+<title>Pac-Man — Gorum</title>
+<style>
+:root{color-scheme:dark;--bg:#080b1b;--panel:#111833;--yellow:#ffe34d;--blue:#263cff;--muted:#a8b2d8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#19214b 0%,var(--bg) 62%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(100%,680px);text-align:center}
+h1{margin:0 0 4px;font-size:clamp(2rem,7vw,3rem);letter-spacing:.08em;color:var(--yellow);text-shadow:0 0 22px #ffe34d55}
+.sub{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:0 auto 10px;max-width:560px;padding:0 4px;font-weight:700;letter-spacing:.08em}
+.hud span{color:var(--yellow)}
+.frame{position:relative;margin:auto;width:min(100%,560px);padding:10px;background:#050714;border:2px solid #5364ff;border-radius:14px;box-shadow:0 0 32px #263cff44}
+canvas{display:block;width:100%;height:auto;border-radius:7px;image-rendering:pixelated;background:#050714}
+#overlay{position:absolute;inset:10px;display:grid;place-items:center;background:#050714c9;border-radius:7px;padding:20px}
+#overlay[hidden]{display:none}
+.card{max-width:360px}
+.card h2{color:var(--yellow);font-size:2rem;margin:0 0 8px}
+.card p{color:#d5dcff;line-height:1.55;margin:0 0 18px}
+button{border:0;border-radius:999px;background:var(--yellow);color:#101323;font-weight:900;font-size:1rem;padding:12px 25px;cursor:pointer;box-shadow:0 5px 0 #c6a900;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #c6a900}
+.help{margin:14px 0;color:var(--muted);font-size:.88rem}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,48px);gap:7px;justify-content:center;margin:15px auto 0}
+.pad button{padding:0;font-size:1.2rem}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+@media(min-width:700px){.pad{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>PAC-MAN</h1>
+<p class="sub">Una pequeña aventura arcade</p>
+<div class="hud"><div>PUNTOS <span id="score">0</span></div><div>Vidas <span id="lives">3</span> ♥</div></div>
+<div class="frame">
+<canvas id="game" width="560" height="440" aria-label="Laberinto de Pac-Man"></canvas>
+<div id="overlay"><div class="card"><h2 id="title">¡A jugar!</h2><p id="message">Come todos los puntos y esquiva a los fantasmas.<br>Muévete con las flechas o WASD.</p><button id="start">Empezar</button></div></div>
+</div>
+<p class="help">Flechas / WASD para moverte · Espacio para pausar</p>
+<div class="pad" aria-label="Controles táctiles"><button class="up" data-dir="up" aria-label="Arriba">▲</button><button class="left" data-dir="left" aria-label="Izquierda">◀</button><button class="down" data-dir="down" aria-label="Abajo">▼</button><button class="right" data-dir="right" aria-label="Derecha">▶</button></div>
+</main>
+<script>
+(()=>{
+const map=[
+"###################",
+"#........#........#",
+"#.##.###.#.###.##.#",
+"#o##.....P.....##o#",
+"#.##.#.#####.#.##.#",
+"#....#...#...#....#",
+"####.###.#.###.####",
+"....#.#.....#.#....",
+"####.#.##G##.#.####",
+"#......G.G......#.#",
+"#.##.#.#####.#.##.#",
+"#o.#.#...#...#.#.o#",
+"##.#.###.#.###.#.##",
+"#.................#",
+"###################"
+];
+const tile=24, cols=map[0].length, rows=map.length, canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+canvas.width=cols*tile;canvas.height=rows*tile;
+let walls=[],dots=new Set(),pac={x:9,y:3,dir:{x:0,y:0},want:{x:0,y:0}},ghosts=[],score=0,lives=3,running=false,paused=false,last=0,acc=0,mouth=0;
+const key=(x,y)=>y*cols+x, wall=(x,y)=>y<0||y>=rows||x<0||x>=cols||walls[y][x];
+for(let y=0;y<rows;y++){walls[y]=[];for(let x=0;x<cols;x++){let c=map[y][x];walls[y][x]=c==="#";if(c==="."||c==="o")dots.add(key(x,y));if(c==="P"){pac.x=x;pac.y=y}if(c==="G")ghosts.push({x,y,home:{x,y},dir:{x:0,y:0},color:["#ff5277","#48e4ff","#ff9f43"][ghosts.length%3]})}}
+const overlay=document.getElementById("overlay"),scoreEl=document.getElementById("score"),livesEl=document.getElementById("lives");
+function tileCenter(x){return x*tile+tile/2}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(walls[y][x]){ctx.fillStyle="#1428b8";ctx.fillRect(x*tile+2,y*tile+2,tile-4,tile-4);ctx.strokeStyle="#4968ff";ctx.lineWidth=1.5;ctx.strokeRect(x*tile+4,y*tile+4,tile-8,tile-8)}
+ for(const k of dots){let x=k%cols,y=Math.floor(k/cols),big=map[y][x]==="o";ctx.beginPath();ctx.fillStyle=big?"#fff1a6":"#ffe6a3";ctx.arc(tileCenter(x),tileCenter(y),big?5:2.5,0,Math.PI*2);ctx.fill()}
+ if(running){mouth=(mouth+1)%16}
+ const px=tileCenter(pac.x),py=tileCenter(pac.y),d=pac.dir.x||pac.dir.y?pac.dir:{x:1,y:0},a=Math.atan2(d.y,d.x),open=running&&mouth<8?.23+Math.abs(Math.sin(mouth/8*Math.PI))*.42:.18;
+ ctx.beginPath();ctx.fillStyle="#ffe34d";ctx.moveTo(px,py);ctx.arc(px,py,tile*.43,a+open,a+Math.PI*2-open);ctx.closePath();ctx.fill();
+ for(const g of ghosts){let gx=tileCenter(g.x),gy=tileCenter(g.y);ctx.fillStyle=g.color;ctx.beginPath();ctx.arc(gx,gy,tile*.39,Math.PI,0);ctx.lineTo(gx+tile*.39,gy+tile*.4);ctx.lineTo(gx+tile*.18,gy+tile*.27);ctx.lineTo(gx,gy+tile*.4);ctx.lineTo(gx-tile*.18,gy+tile*.27);ctx.lineTo(gx-tile*.39,gy+tile*.4);ctx.closePath();ctx.fill();ctx.fillStyle="white";ctx.beginPath();ctx.arc(gx-4,gy-2,4,0,7);ctx.arc(gx+5,gy-2,4,0,7);ctx.fill();ctx.fillStyle="#152050";ctx.beginPath();ctx.arc(gx-3,gy-2,1.8,0,7);ctx.arc(gx+6,gy-2,1.8,0,7);ctx.fill()}
+}
+function setDir(name){const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};if(dirs[name])pac.want=dirs[name]}
+function step(){
+ if(!running||paused)return;
+ if(!wall(pac.x+pac.want.x,pac.y+pac.want.y))pac.dir=pac.want;
+ if(!wall(pac.x+pac.dir.x,pac.y+pac.dir.y)){pac.x+=pac.dir.x;pac.y+=pac.dir.y}
+ let k=key(pac.x,pac.y);if(dots.delete(k)){score+=map[pac.y][pac.x]==="o"?50:10;scoreEl.textContent=score}
+ for(const g of ghosts){if(Math.random()<.8){let opts=[[0,-1],[0,1],[-1,0],[1,0]].filter(([x,y])=>!wall(g.x+x,g.y+y));if(opts.length){let choices=opts.filter(([x,y])=>!(x===-g.dir.x&&y===-g.dir.y));let pool=choices.length?choices:opts;pool.sort((a,b)=>Math.abs(g.x+a[0]-pac.x)+Math.abs(g.y+a[1]-pac.y)-(Math.abs(g.x+b[0]-pac.x)+Math.abs(g.y+b[1]-pac.y)));let pick=Math.random()<.7?pool[0]:pool[Math.floor(Math.random()*pool.length)];g.dir={x:pick[0],y:pick[1]}}}if(!wall(g.x+g.dir.x,g.y+g.dir.y)){g.x+=g.dir.x;g.y+=g.dir.y}if(g.x===pac.x&&g.y===pac.y){lives--;livesEl.textContent=lives;if(lives<=0){end("¡Fin de la partida!","Has conseguido "+score+" puntos.");return}resetActors()}}
+ if(dots.size===0)end("¡Laberinto limpio!","¡Has ganado con "+score+" puntos!");draw()
+}
+function resetActors(){pac.x=9;pac.y=3;pac.dir={x:0,y:0};pac.want={x:0,y:0};ghosts.forEach(g=>{g.x=g.home.x;g.y=g.home.y;g.dir={x:0,y:0}})}
+function end(title,msg){running=false;document.getElementById("title").textContent=title;document.getElementById("message").textContent=msg;document.getElementById("start").textContent="Jugar otra vez";overlay.hidden=false}
+function loop(t){if(running&&!paused){acc+=Math.min(100,t-last);while(acc>145){step();acc-=145}}last=t;draw();requestAnimationFrame(loop)}
+document.addEventListener("keydown",e=>{const m={ArrowUp:"up",w:"up",W:"up",ArrowDown:"down",s:"down",S:"down",ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right"};if(m[e.key]){e.preventDefault();setDir(m[e.key])}if(e.code==="Space"&&running){e.preventDefault();paused=!paused;document.getElementById("title").textContent=paused?"Pausa":"¡A jugar!";document.getElementById("message").textContent=paused?"Pulsa espacio para continuar":"Muévete con las flechas o WASD.";overlay.hidden=!paused}});
+document.querySelectorAll(".pad button").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();setDir(b.dataset.dir)}));
+document.getElementById("start").addEventListener("click",()=>{if(dots.size===0||lives<=0){location.reload();return}running=true;paused=false;overlay.hidden=true});
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
