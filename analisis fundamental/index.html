@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Análisis fundamental — Graham & Buffett</title>
+  <style>
+    :root{--paper:#f5f4ef;--card:#fffefa;--ink:#17231e;--muted:#69756f;--line:#dfe3dc;--green:#176b4b;--green2:#e8f3ec;--amber:#9a6515;--amber2:#fbf2df;--red:#a34237;--red2:#f8e9e6;--shadow:0 12px 32px #1c33200d}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .shell{max-width:1160px;margin:auto;padding:30px 24px 60px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:32px}
+    .brand{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:750;letter-spacing:.02em}
+    .mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--green);color:white;font-family:Georgia,serif;font-size:20px}
+    .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#ffffff88}
+    .hero{max-width:760px;margin:0 0 25px}
+    .eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    h1{font:500 clamp(34px,5vw,54px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:10px 0 12px}
+    .intro{color:var(--muted);font-size:16px;max-width:680px;margin:0}
+    .layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);gap:20px;align-items:start}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .form-panel{padding:24px}
+    .result-panel{padding:24px;position:sticky;top:18px}
+    .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
+    h2{font-size:18px;line-height:1.2;margin:0 0 5px}
+    .hint{font-size:13px;color:var(--muted);margin:0}
+    .section-label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#77827c;margin:22px 0 11px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .field{min-width:0}
+    label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
+    .unit{font-weight:450;color:var(--muted)}
+    input,select{width:100%;height:43px;border:1px solid #d5dbd4;border-radius:9px;padding:0 11px;background:#fffefa;color:var(--ink);font:inherit;outline:none}
+    input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4b1b}
+    .suffix{position:relative}.suffix input{padding-right:52px}.suffix span{position:absolute;right:12px;top:10px;color:var(--muted);font-size:13px;pointer-events:none}
+    .wide{grid-column:1/-1}
+    .check-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fcfcf8}
+    .check-row input{width:17px;height:17px;margin:2px 0;accent-color:var(--green);flex:none}
+    .check-row label{margin:0;font-weight:550;line-height:1.4}
+    .check-row small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:20px}
+    button{height:44px;border:0;border-radius:10px;padding:0 17px;font:700 14px inherit;cursor:pointer}
+    .primary{background:var(--green);color:white}.primary:hover{background:#10573c}
+    .secondary{background:transparent;color:var(--green);border:1px solid #b8ccc0}
+    button:focus-visible{outline:3px solid #176b4b55;outline-offset:2px}
+    .result-empty{padding:21px;border-radius:13px;background:#f4f5f0;color:var(--muted);font-size:14px}
+    .scoreline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .score{font:500 48px/1 Georgia,serif;letter-spacing:-.04em}.score small{font:500 17px system-ui;color:var(--muted);letter-spacing:0}
+    .badge{font-size:12px;font-weight:750;border-radius:999px;padding:7px 10px;background:#edf0eb;color:#56625a}
+    .badge.good{background:var(--green2);color:var(--green)}.badge.warn{background:var(--amber2);color:var(--amber)}.badge.bad{background:var(--red2);color:var(--red)}
+    .meter{height:7px;border-radius:9px;background:#e8ebe5;margin:13px 0 22px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .35s}
+    .verdict{font:500 25px/1.15 Georgia,serif;margin:0 0 8px}
+    .summary{font-size:14px;color:var(--muted);margin:0 0 18px}
+    .metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+    .metric strong{display:block;font-size:13px}.metric small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+    .metric-value{font-size:14px;font-weight:750;text-align:right}
+    .metric-value.good{color:var(--green)}.metric-value.warn{color:var(--amber)}.metric-value.bad{color:var(--red)}
+    .checks{margin:8px 0 0;padding:0;list-style:none}
+    .checks li{font-size:13px;color:#425149;padding:7px 0;border-top:1px solid #eef0eb}
+    .checks b{color:var(--ink)}
+    .disclaimer{font-size:11px;line-height:1.5;color:#78837c;margin:17px 0 0}
+    .footer{color:var(--muted);font-size:12px;margin:20px 2px 0}
+    .toast{font-size:12px;color:var(--muted);margin-left:auto}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.result-panel{position:static}.hero{margin-bottom:20px}}
+    @media(max-width:520px){.shell{padding:20px 14px 40px}.form-panel,.result-panel{padding:18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.tag{display:none}.actions{flex-wrap:wrap}.actions button{flex:1}.toast{width:100%;margin:0}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">G</span><span>CUADERNO DE INVERSIÓN</span></div>
+      <span class="tag">Análisis fundamental · versión inicial</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Calidad del negocio · precio razonable</div>
+        <h1>Invertir empieza<br>por entender.</h1>
+        <p class="intro">Una ficha de análisis inspirada en Graham y Buffett. Introduce los datos de la empresa para revisar su solidez y estimar si el precio ofrece margen de seguridad.</p>
+      </section>
+      <div class="layout">
+        <form class="panel form-panel" id="analysisForm">
+          <div class="panel-head"><div><h2>Datos de la empresa</h2><p class="hint">Añade cifras de los últimos informes anuales.</p></div></div>
+          <div class="grid">
+            <div class="field"><label for="company">Empresa</label><input id="company" name="company" placeholder="p. ej. Inditex" autocomplete="organization" required></div>
+            <div class="field"><label for="ticker">Ticker o mercado <span class="unit">(opcional)</span></label><input id="ticker" name="ticker" placeholder="p. ej. ITX · BME"></div>
+          </div>
+          <div class="section-label">Precio y valoración</div>
+          <div class="grid">
+            <div class="field"><label for="price">Precio por acción</label><div class="suffix"><input id="price" type="number" min="0" step="any" placeholder="0,00" required><span>EUR</span></div></div>
+            <div class="field"><label for="eps">BPA normalizado</label><div class="suffix"><input id="eps" type="number" step="any" placeholder="Beneficio por acción" required><span>EUR</span></div></div>
+            <div class="field"><label for="pe">PER prudente para valorar</label><div class="suffix"><input id="pe" type="number" min="1" max="30" step="any" value="12" required><span>veces</span></div></div>
+            <div class="field"><label for="years">Años con beneficio positivo</label><div class="suffix"><input id="years" type="number" min="0" max="20" step="1" placeholder="de los últimos 10" required><span>/ 10</span></div></div>
+          </div>
+          <div class="section-label">Solidez y calidad</div>
+          <div class="grid">
+            <div class="field"><label for="roic">ROIC medio (5 años)</label><div class="suffix"><input id="roic" type="number" step="any" placeholder="p. ej. 12" required><span>%</span></div></div>
+            <div class="field"><label for="growth">Crecimiento anual del BPA (5 años)</label><div class="suffix"><input id="growth" type="number" step="any" placeholder="p. ej. 8" required><span>%</span></div></div>
+            <div class="field"><label for="debt">Deuda neta / EBITDA</label><div class="suffix"><input id="debt" type="number" step="any" placeholder="p. ej. 1,2" required><span>veces</span></div></div>
+            <div class="field"><label for="coverage">Cobertura de intereses</label><div class="suffix"><input id="coverage" type="number" min="0" step="any" placeholder="EBIT / intereses" required><span>veces</span></div></div>
+            <div class="check-row wide"><input id="moat" type="checkbox"><label for="moat">Veo una ventaja competitiva duradera<small>Marca solo si puedes explicar por qué la empresa puede defender su posición frente a competidores.</small></label></div>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">Analizar empresa</button>
+            <button class="secondary" type="button" id="example">Cargar ejemplo ficticio</button>
+            <span class="toast" id="formMessage" aria-live="polite"></span>
+          </div>
+        </form>
+        <section class="panel result-panel" aria-live="polite" aria-label="Resultado del análisis">
+          <div class="panel-head"><div><h2 id="resultTitle">Tu lectura</h2><p class="hint">Calidad y valoración se muestran por separado.</p></div></div>
+          <div id="empty" class="result-empty">Completa los datos y pulsa <b>Analizar empresa</b>. Los resultados dependen de las cifras y supuestos que introduzcas.</div>
+          <div id="results" hidden>
+            <div class="scoreline"><div class="score"><span id="score">—</span><small> / 100</small></div><span class="badge" id="qualityBadge">Calidad</span></div>
+            <div class="meter" aria-label="Puntuación de calidad"><span id="meter"></span></div>
+            <p class="verdict" id="verdict"></p>
+            <p class="summary" id="summary"></p>
+            <div class="metric"><div><strong>Valor orientativo por acción</strong><small>BPA normalizado × PER prudente introducido</small></div><div class="metric-value" id="fairValue">—</div></div>
+            <div class="metric"><div><strong>Margen de seguridad estimado</strong><small>Frente al precio que has introducido</small></div><div class="metric-value" id="margin">—</div></div>
+            <div class="section-label">Qué ha pesado en la lectura</div>
+            <ul class="checks" id="checks"></ul>
+            <p class="disclaimer">Herramienta educativa, no asesoramiento financiero ni recomendación personalizada. La valoración es una simplificación: revisa los informes originales, las particularidades del sector y tus propios supuestos. Bancos, aseguradoras y empresas cíclicas requieren métricas distintas.</p>
+          </div>
+        </section>
+      </div>
+      <p class="footer">En esta versión los datos se introducen manualmente y no se guardan ni se consultan en internet. Las puntuaciones son una lista de comprobación sencilla, no una réplica exacta de las decisiones de Graham o Buffett.</p>
+    </main>
+  </div>
+  <script>
+    (()=> {
+      const form=document.getElementById('analysisForm');
+      const fields=['company','ticker','price','eps','pe','years','roic','growth','debt','coverage','moat'];
+      const val=id=>Number(document.getElementById(id).value);
+      const fmt=(n,d=1)=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+      const put=(id,text)=>document.getElementById(id).textContent=text;
+      const setMetric=(id,text,tone)=>{const el=document.getElementById(id);el.textContent=text;el.className='metric-value '+(tone||'')};
+      function assess(e){
+        if(e)e.preventDefault();
+        if(!form.reportValidity())return;
+        const name=document.getElementById('company').value.trim();
+        const price=val('price'),eps=val('eps'),pe=val('pe'),years=val('years'),roic=val('roic'),growth=val('growth'),debt=val('debt'),coverage=val('coverage'),moat=document.getElementById('moat').checked;
+        if(price<=0||pe<=0||years<0||years>10){put('formMessage','Revisa precio, PER y años con beneficio.');return}
+        const tests=[
+          {name:'Rentabilidad del capital',ok:roic>=10,detail:'ROIC '+fmt(roic)+'% · referencia de esta ficha: ≥ 10%'},
+          {name:'Crecimiento del beneficio',ok:growth>0,detail:'Crecimiento anual del BPA '+fmt(growth)+'% · se busca una tendencia positiva'},
+          {name:'Historial de beneficios',ok:years>=8,detail:years+' de los últimos 10 años con beneficio positivo'},
+          {name:'Deuda',ok:debt<=2,detail:'Deuda neta / EBITDA '+fmt(debt)+'× · referencia: ≤ 2×'},
+          {name:'Capacidad para pagar intereses',ok:coverage>=5,detail:'Cobertura de intereses '+fmt(coverage)+'× · referencia: ≥ 5×'},
+          {name:'Ventaja competitiva',ok:moat,detail:moat?'Has indicado que identificas una ventaja competitiva duradera':'No se ha marcado una ventaja competitiva duradera'}
+        ];
+        const score=Math.round(tests.filter(t=>t.ok).length/tests.length*100);
+        const fair=eps>0?eps*pe:null;
+        const margin=fair?1-price/fair:null;
+        put('resultTitle',name+(document.getElementById('ticker').value.trim()?' · '+document.getElementById('ticker').value.trim():''));
+        put('score',score);
+        document.getElementById('meter').style.width=score+'%';
+        const qb=document.getElementById('qualityBadge');
+        qb.className='badge '+(score>=67?'good':score>=50?'warn':'bad');
+        put('qualityBadge',score>=67?'Calidad prometedora':score>=50?'Calidad mixta':'Fundamentales débiles');
+        let verdict,summary,tone;
+        if(!fair){verdict='Valoración no disponible';summary='El BPA normalizado debe ser positivo para aplicar este cálculo simplificado.';tone='bad'}
+        else if(score>=67&&margin>=.25){verdict='Pasa el filtro inicial';summary='La calidad supera el umbral orientativo y el precio ofrece al menos 25% de margen según tus supuestos.';tone='good'}
+        else if(score>=67&&margin>=0){verdict='Buena calidad, precio exigente';summary='La empresa supera el filtro de calidad, pero el margen de seguridad es inferior al 25%.';tone='warn'}
+        else if(score>=67){verdict='Precio por encima del valor estimado';summary='La calidad pasa el filtro, pero el precio supera el valor orientativo calculado.';tone='bad'}
+        else {verdict='No pasa el filtro inicial';summary='La puntuación de calidad es baja o mixta. Revisa los criterios débiles antes de valorar el precio.';tone='bad'}
+        put('verdict',verdict);put('summary',summary);
+        setMetric('fairValue',fair?fmt(fair,2)+' EUR':'No disponible',fair?'':'bad');
+        setMetric('margin',margin===null?'No disponible':fmt(margin*100,1)+'%',margin===null?'':margin>=.25?'good':margin>=0?'warn':'bad');
+        const list=document.getElementById('checks');list.replaceChildren();
+        tests.forEach(t=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=(t.ok?'✓ ':'• ')+t.name+': ';li.append(b,document.createTextNode(t.detail));list.append(li)});
+        document.getElementById('empty').hidden=true;document.getElementById('results').hidden=false;put('formMessage','');
+      }
+      form.addEventListener('submit',assess);
+      document.getElementById('example').addEventListener('click',()=>{
+        const demo={company:'Empresa de ejemplo',ticker:'DEMO',price:75,eps:8,pe:12,years:9,roic:14,growth:7,debt:0.8,coverage:9};
+        Object.entries(demo).forEach(([k,v])=>document.getElementById(k).value=v);
+        document.getElementById('moat').checked=true;
+        put('formMessage','Ejemplo ficticio cargado.');assess();
+      });
+    })();
+  </script>
+</body>
+</html>
