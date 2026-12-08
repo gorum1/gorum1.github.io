@@ -98,17 +98,17 @@ async function load(item){
  say('Consultando cotización e informes de '+(item.name||item.symbol)+'…');
  const symbol=item.symbol;
  try{
-  const [profileQ,quoteQ,incomeQ,balanceQ,ratiosQ,metricsQ]=await Promise.allSettled([
-   get('profile',{symbol}),get('quote',{symbol}),get('income-statement',{symbol,limit:5}),get('balance-sheet-statement',{symbol,limit:1}),get('ratios',{symbol,limit:1}),get('key-metrics',{symbol,limit:1})
+  const [profileQ,quoteQ,incomeQ,balanceQ,ratiosQ,metricsQ,cashflowQ]=await Promise.allSettled([
+   get('profile',{symbol}),get('quote',{symbol}),get('income-statement',{symbol,limit:5}),get('balance-sheet-statement',{symbol,limit:1}),get('ratios',{symbol,limit:1}),get('key-metrics',{symbol,limit:1}),get('cash-flow-statement',{symbol,limit:5})
   ]);
   const unwrap=(x)=>x.status==='fulfilled'&&Array.isArray(x.value)?x.value[0]:null;
-  const profile=unwrap(profileQ),quote=unwrap(quoteQ),income=incomeQ.status==='fulfilled'&&Array.isArray(incomeQ.value)?incomeQ.value:[],balance=unwrap(balanceQ),ratio=unwrap(ratiosQ),metric=unwrap(metricsQ);
+  const profile=unwrap(profileQ),quote=unwrap(quoteQ),income=incomeQ.status==='fulfilled'&&Array.isArray(incomeQ.value)?incomeQ.value:[],balance=unwrap(balanceQ),ratio=unwrap(ratiosQ),metric=unwrap(metricsQ),cashflow=cashflowQ.status==='fulfilled'&&Array.isArray(cashflowQ.value)?cashflowQ.value:[];
   if(!profile&&!quote&&!income.length)throw (profileQ.reason||quoteQ.reason||incomeQ.reason||Error('No hay datos disponibles para este símbolo.'));
-  render(item,profile,quote,income,balance,ratio,metric);
+  render(item,profile,quote,income,balance,ratio,metric,cashflow);
   say('Datos recibidos de FMP. Comprueba el periodo y la moneda antes de usar las cifras.','ok');
  }catch(e){say(friendly(e),'error')}
 }
-function render(item,p,quote,income,balance,ratio,metric){
+function render(item,p,quote,income,balance,ratio,metric,cashflow){
  const currency=(quote&&quote.currency)||(p&&p.currency)||'EUR';
  document.getElementById('companyName').textContent=(p&&p.companyName)||item.name||item.symbol;
  document.getElementById('companyMeta').textContent=[item.symbol,item.exchangeShortName||item.exchange,p&&p.sector,p&&p.industry].filter(Boolean).join(' · ');
@@ -129,7 +129,8 @@ function render(item,p,quote,income,balance,ratio,metric){
  const oldest=lastFive[lastFive.length-1],newest=lastFive[0];
  const epsOld=number(oldest&&oldest.eps)||number(oldest&&oldest.epsdiluted),epsNew=number(newest&&newest.eps)||number(newest&&newest.epsdiluted);
  const growth=epsOld>0&&epsNew!==null?Math.pow(epsNew/epsOld,1/Math.max(1,lastFive.length-1))-1:null;
- const netDebt=balance?number(balance.totalDebt)-number(balance.cashAndCashEquivalents):null;
+ const totalDebt=number(balance&&balance.totalDebt),cash=number(balance&&balance.cashAndCashEquivalents);
+ const netDebt=totalDebt!==null&&cash!==null?totalDebt-cash:null;
  const ebitda=number(latest.ebitda),debtCalc=netDebt!==null&&ebitda>0?netDebt/ebitda:null;
  const debt=debtToEbitda!==null?debtToEbitda:debtCalc;
  const intCoverage=number(ratio&&ratio.interestCoverageTTM)||number(ratio&&ratio.interestCoverage);
@@ -155,10 +156,12 @@ function render(item,p,quote,income,balance,ratio,metric){
  tests.forEach(t=>{const div=document.createElement('div');div.className='metric';const a=document.createElement('strong');a.textContent=t.name;const b=document.createElement('span');b.textContent=t.show;b.className=t.pass?(t.ok?'goodtxt':'badtxt'):'';div.append(a,b);criteria.append(div)});
  const st=document.getElementById('statements');
  if(rows.length){
+  const cashRows=cashflow.filter(x=>x&&x.date);
+  const cashByYear=new Map(cashRows.map(x=>[String(x.calendarYear||String(x.date).slice(0,4)),x]));
   const table=document.createElement('table');
   table.innerHTML='<thead><tr><th>Ejercicio</th><th>Ingresos</th><th>Beneficio neto</th><th>BPA</th><th>Flujo libre</th></tr></thead>';
   const tbody=document.createElement('tbody');
-  rows.slice(0,5).forEach(x=>{const tr=document.createElement('tr');[String(x.calendarYear||String(x.date).slice(0,4)),compact(x.revenue),compact(x.netIncome),fmt(x.eps??x.epsdiluted,2),compact(x.freeCashFlow)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tbody.append(tr)});
+  rows.slice(0,5).forEach(x=>{const tr=document.createElement('tr');[String(x.calendarYear||String(x.date).slice(0,4)),compact(x.revenue),compact(x.netIncome),fmt(x.eps??x.epsdiluted,2),compact((cashByYear.get(String(x.calendarYear||String(x.date).slice(0,4)))||{}).freeCashFlow)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tbody.append(tr)});
   table.append(tbody);st.replaceChildren(table);
  }else st.textContent='El proveedor no devolvió estados de resultados para este símbolo.';
  document.getElementById('source').innerHTML='Fuente: <a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">Financial Modeling Prep</a> · símbolo '+esc(item.symbol)+' · '+esc(new Date().toLocaleString('es-ES'));
