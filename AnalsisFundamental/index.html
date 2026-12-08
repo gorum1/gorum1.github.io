@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f4ef">
+<title>Análisis Fundamental</title>
+<style>
+:root{--paper:#f5f4ef;--card:#fffefa;--ink:#17231e;--muted:#69756f;--line:#dfe3dc;--green:#176b4b;--green2:#e8f3ec;--amber:#9a6515;--amber2:#fbf2df;--red:#a34237;--red2:#f8e9e6;--shadow:0 12px 32px #1c33200d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.shell{max-width:1120px;margin:auto;padding:28px 22px 55px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.06em}.mark{display:grid;place-items:center;background:var(--green);color:white;width:34px;height:34px;border-radius:11px;font:22px Georgia,serif}.tag{border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--muted);font-size:12px}
+.hero{max-width:760px;margin-bottom:25px}.eyebrow{font-size:11px;font-weight:800;color:var(--green);letter-spacing:.13em;text-transform:uppercase}h1{font:500 clamp(34px,5vw,53px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:9px 0 11px}.intro{font-size:16px;color:var(--muted);margin:0;max-width:700px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.search{padding:21px 23px;margin-bottom:17px}.search-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}h2{font-size:17px;margin:0 0 4px}.hint{font-size:13px;color:var(--muted);margin:0}.row{display:flex;gap:10px}.field{flex:1;min-width:0}label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}input,select{width:100%;height:43px;border:1px solid #d5dbd4;border-radius:9px;padding:0 11px;background:#fffefa;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4b1b}button{height:43px;border:0;border-radius:9px;padding:0 16px;font:700 14px system-ui;cursor:pointer}.primary{background:var(--green);color:white}.primary:hover{background:#10573c}.secondary{background:transparent;color:var(--green);border:1px solid #b8ccc0}.keyline{display:flex;gap:10px;align-items:end;margin-top:12px}.keyline .field{max-width:440px}.fine{font-size:11px;color:var(--muted);margin:10px 0 0}.fine a{color:var(--green)}#status{font-size:13px;color:var(--muted);margin-top:11px;min-height:20px}#status.error{color:var(--red)}#status.ok{color:var(--green)}
+#matches{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.match{height:auto;min-height:36px;border:1px solid var(--line);background:#fffefa;color:var(--ink);font-size:12px;padding:7px 10px;text-align:left}.match:hover{border-color:var(--green);background:var(--green2)}
+#results[hidden],#matches:empty{display:none!important}.company-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:21px 24px;margin-bottom:16px}.company-name{font:500 27px/1.15 Georgia,serif;margin:0 0 4px}.company-meta{color:var(--muted);font-size:12px}.price{font:500 30px Georgia,serif;text-align:right;white-space:nowrap}.price small{display:block;color:var(--muted);font:12px system-ui}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{padding:16px 17px}.kpi-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.kpi-value{font:500 25px/1.2 Georgia,serif;margin-top:6px}.kpi-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:start}.block{padding:20px 22px}.block h2{margin-bottom:3px}.block .hint{margin-bottom:13px}.scoreline{display:flex;justify-content:space-between;align-items:center;margin:15px 0 7px}.score{font:500 43px Georgia,serif}.badge{font-size:11px;font-weight:750;border-radius:999px;padding:6px 9px;background:#edf0eb;color:#56625a}.badge.good{background:var(--green2);color:var(--green)}.badge.warn{background:var(--amber2);color:var(--amber)}.badge.bad{background:var(--red2);color:var(--red)}.meter{height:7px;background:#e8ebe5;border-radius:8px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:var(--green);transition:width .3s}.verdict{font:500 23px/1.15 Georgia,serif;margin:16px 0 6px}.summary{font-size:13px;color:var(--muted);margin:0}
+.metric{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.metric:first-of-type{margin-top:8px}.metric strong{font-weight:700}.metric span:last-child{text-align:right;font-weight:700}.goodtxt{color:var(--green)}.warntxt{color:var(--amber)}.badtxt{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid #edf0ea;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.note{padding:14px 16px;margin-top:15px;background:#f1f3ed;border-radius:10px;color:#56625a;font-size:12px}.source{font-size:11px;color:var(--muted);margin:13px 2px}.source a{color:var(--green)}.disclaimer{font-size:11px;color:#78837c;margin-top:14px;line-height:1.55}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:520px){.shell{padding:18px 13px 40px}.tag{display:none}.row,.keyline{flex-direction:column;align-items:stretch}.keyline .field{max-width:none}.row button{width:100%}.search,.block,.company-head{padding:17px}.company-head{flex-direction:column}.price{text-align:left}.cards{gap:8px}.kpi{padding:13px}.kpi-value{font-size:22px}}
+</style>
+</head>
+<body><div class="shell">
+<header><div class="brand"><span class="mark">G</span><span>CUADERNO DE INVERSIÓN</span></div><span class="tag">Graham · Buffett · datos de mercado</span></header>
+<main>
+<section class="hero"><div class="eyebrow">Calidad del negocio · precio razonable</div><h1>Invertir empieza<br>por entender.</h1><p class="intro">Busca una empresa y consulta su cotización y estados financieros. La ficha resume criterios fundamentales inspirados en Graham y Buffett; separa la calidad del negocio de su valoración.</p></section>
+<section class="panel search">
+<div class="search-head"><div><h2>Buscar una acción</h2><p class="hint">Escribe el nombre o ticker. Puedes buscar empresas europeas e internacionales.</p></div></div>
+<div class="row"><div class="field"><label for="query">Empresa o ticker</label><input id="query" placeholder="Inditex, ASML, IBE.MC..." autocomplete="off"></div><button id="searchBtn" class="primary">Buscar</button></div>
+<div id="matches"></div>
+<div class="keyline"><div class="field"><label for="apiKey">Clave personal de Financial Modeling Prep</label><input id="apiKey" type="password" placeholder="Pega aquí tu API key" autocomplete="off"></div><a class="secondary" style="display:inline-flex;align-items:center;text-decoration:none;height:43px;padding:0 12px;border-radius:9px;font-size:12px" href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">Obtener clave ↗</a></div>
+<p class="fine">La clave se usa desde tu navegador y no se guarda en la página ni en el repositorio. La cobertura de empresas europeas depende del plan de FMP.</p>
+<div id="status" role="status" aria-live="polite"></div>
+</section>
+<div id="results" hidden>
+<section class="panel company-head"><div><h2 class="company-name" id="companyName"></h2><div class="company-meta" id="companyMeta"></div></div><div class="price" id="price"></div></section>
+<div class="cards">
+<div class="panel kpi"><div class="kpi-label">Capitalización</div><div class="kpi-value" id="marketCap">—</div><div class="kpi-sub">Valor de mercado</div></div>
+<div class="panel kpi"><div class="kpi-label">ROIC</div><div class="kpi-value" id="roic">—</div><div class="kpi-sub">Retorno sobre capital invertido</div></div>
+<div class="panel kpi"><div class="kpi-label">Deuda / EBITDA</div><div class="kpi-value" id="debt">—</div><div class="kpi-sub">Apalancamiento neto aproximado</div></div>
+<div class="panel kpi"><div class="kpi-label">PER</div><div class="kpi-value" id="pe">—</div><div class="kpi-sub">Precio / beneficio por acción</div></div>
+</div>
+<div class="grid">
+<section class="panel block"><h2>Lectura fundamental</h2><p class="hint">Lista de comprobación cuantitativa, no una recomendación automática.</p>
+<div class="scoreline"><div class="score"><span id="score">—</span><span style="font:14px system-ui;color:var(--muted)"> / 100</span></div><span class="badge" id="qualityBadge"></span></div><div class="meter"><span id="meter"></span></div>
+<p class="verdict" id="verdict"></p><p class="summary" id="summary"></p>
+<div id="criteria"></div>
+<div class="note"><b>Lectura cualitativa pendiente:</b> la ventaja competitiva, la calidad de la dirección y la facilidad para entender el negocio requieren revisar informes y contexto. No se pueden concluir solo con ratios.</div></section>
+<section class="panel block"><h2>Estados financieros</h2><p class="hint">Cifras anuales comunicadas por la empresa, según FMP.</p>
+<div id="statements"></div><div class="disclaimer">Las cifras pueden estar incompletas, restatadas o expresadas en distintas monedas/unidades. Contrasta los datos relevantes con los informes anuales originales.</div></section>
+</div>
+<div class="source" id="source"></div>
+<p class="disclaimer">Herramienta educativa, no asesoramiento financiero ni recomendación personalizada. La estimación simple de valor intrínseco usa BPA normalizado × PER de 12; es un supuesto orientativo y puede ser inadecuado para empresas cíclicas, bancos, aseguradoras o negocios con beneficios volátiles. No es una valoración completa de Graham ni de Buffett.</p>
+</div>
+</main></div>
+<script>
+(()=> {
+const base='https://financialmodelingprep.com/stable/';
+const q=document.getElementById('query'), key=document.getElementById('apiKey'), status=document.getElementById('status'), results=document.getElementById('results'), matches=document.getElementById('matches');
+let chosen=null;
+const number=(v)=>{if(v===null||v===undefined||v===''||!Number.isFinite(Number(v)))return null;return Number(v)};
+const fmt=(v,d=1)=>number(v)===null?'—':new Intl.NumberFormat('es-ES',{maximumFractionDigits:d}).format(Number(v));
+const money=(v,c='EUR',d=2)=>number(v)===null?'—':new Intl.NumberFormat('es-ES',{style:'currency',currency:c,maximumFractionDigits:d}).format(Number(v));
+const compact=(v)=>number(v)===null?'—':new Intl.NumberFormat('es-ES',{notation:'compact',maximumFractionDigits:2}).format(Number(v));
+function say(text,kind=''){status.className=kind;status.textContent=text}
+async function get(path,params={}){
+ const api=key.value.trim();if(!api)throw Error('Introduce tu clave de FMP para consultar los datos.');
+ const u=new URL(base+path);Object.entries({...params,apikey:api}).forEach(([k,v])=>u.searchParams.set(k,v));
+ const r=await fetch(u);let data;try{data=await r.json()}catch{throw Error('El proveedor devolvió una respuesta que no se pudo leer.')}
+ if(!r.ok||data['Error Message']||data.error)throw Error(data['Error Message']||data.error||('Error '+r.status+' al consultar FMP.'));
+ return data;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function search(){
+ matches.replaceChildren();results.hidden=true;chosen=null;
+ const term=q.value.trim();if(!term){say('Escribe un nombre de empresa o ticker.','error');return}
+ say('Buscando empresas…');
+ try{
+  const data=await get('search-name',{query:term,limit:10});
+  const list=Array.isArray(data)?data:[];
+  if(!list.length){say('No encontré coincidencias. Prueba con el ticker o comprueba que tu plan incluya esa bolsa.','error');return}
+  say('Selecciona la empresa correcta:','ok');
+  list.slice(0,10).forEach(item=>{
+   const b=document.createElement('button');b.type='button';b.className='match';
+   const label=(item.name||item.companyName||item.symbol)+' · '+(item.symbol||'')+(item.exchangeShortName?' · '+item.exchangeShortName:'');
+   b.textContent=label;b.addEventListener('click',()=>load(item));matches.append(b);
+  });
+ }catch(e){say(friendly(e),'error')}
+}
+function friendly(e){
+ const s=String(e?.message||e);
+ if(/Failed to fetch|NetworkError|CORS/i.test(s))return 'No se pudo conectar desde el navegador. Comprueba tu conexión. Si el error persiste, hará falta un backend para esta API.';
+ if(/Invalid API|401|403|apikey|API key/i.test(s))return 'La clave no es válida o tu plan no permite este endpoint.';
+ if(/limit|429/i.test(s))return 'Se alcanzó el límite de consultas de tu plan. Inténtalo más tarde.';
+ return s;
+}
+async function load(item){
+ chosen=item;matches.replaceChildren();results.hidden=true;
+ say('Consultando cotización e informes de '+(item.name||item.symbol)+'…');
+ const symbol=item.symbol;
+ try{
+  const [profileQ,quoteQ,incomeQ,balanceQ,ratiosQ,metricsQ]=await Promise.allSettled([
+   get('profile',{symbol}),get('quote',{symbol}),get('income-statement',{symbol,limit:5}),get('balance-sheet-statement',{symbol,limit:1}),get('ratios',{symbol,limit:1}),get('key-metrics',{symbol,limit:1})
+  ]);
+  const unwrap=(x)=>x.status==='fulfilled'&&Array.isArray(x.value)?x.value[0]:null;
+  const profile=unwrap(profileQ),quote=unwrap(quoteQ),income=incomeQ.status==='fulfilled'&&Array.isArray(incomeQ.value)?incomeQ.value:[],balance=unwrap(balanceQ),ratio=unwrap(ratiosQ),metric=unwrap(metricsQ);
+  if(!profile&&!quote&&!income.length)throw (profileQ.reason||quoteQ.reason||incomeQ.reason||Error('No hay datos disponibles para este símbolo.'));
+  render(item,profile,quote,income,balance,ratio,metric);
+  say('Datos recibidos de FMP. Comprueba el periodo y la moneda antes de usar las cifras.','ok');
+ }catch(e){say(friendly(e),'error')}
+}
+function render(item,p,quote,income,balance,ratio,metric){
+ const currency=(quote&&quote.currency)||(p&&p.currency)||'EUR';
+ document.getElementById('companyName').textContent=(p&&p.companyName)||item.name||item.symbol;
+ document.getElementById('companyMeta').textContent=[item.symbol,item.exchangeShortName||item.exchange,p&&p.sector,p&&p.industry].filter(Boolean).join(' · ');
+ document.getElementById('price').innerHTML=money(quote&&quote.price,currency)+'<small>'+(quote&&quote.changePercentage!==undefined?'Variación diaria '+fmt(quote.changePercentage,2)+'%':'Cotización')+'</small>';
+ document.getElementById('marketCap').textContent=compact(quote&&quote.marketCap);
+ const roic=number(ratio&&ratio.returnOnInvestedCapitalTTM)||number(metric&&metric.roicTTM)||number(ratio&&ratio.returnOnInvestedCapital);
+ document.getElementById('roic').textContent=roic===null?'—':fmt(roic*100,1)+'%';
+ const debtToEbitda=number(metric&&metric.netDebtToEBITDATTM)||number(ratio&&ratio.netDebtToEBITDA)||number(metric&&metric.debtToEBITDATTM);
+ document.getElementById('debt').textContent=debtToEbitda===null?'—':fmt(debtToEbitda,2)+'×';
+ const pe=number(quote&&quote.pe)||number(ratio&&ratio.priceToEarningsRatioTTM)||number(metric&&metric.priceToEarningsRatioTTM);
+ document.getElementById('pe').textContent=pe===null?'—':fmt(pe,1)+'×';
+ const rows=income.filter(x=>x&&x.date).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const latest=rows[0]||{};
+ const eps=number(latest.eps)||number(latest.epsdiluted);
+ const price=number(quote&&quote.price);
+ const fair=eps>0?eps*12:null, margin=fair&&price!==null?(fair-price)/fair:null;
+ const lastFive=rows.slice(0,5);
+ const oldest=lastFive[lastFive.length-1],newest=lastFive[0];
+ const epsOld=number(oldest&&oldest.eps)||number(oldest&&oldest.epsdiluted),epsNew=number(newest&&newest.eps)||number(newest&&newest.epsdiluted);
+ const growth=epsOld>0&&epsNew!==null?Math.pow(epsNew/epsOld,1/Math.max(1,lastFive.length-1))-1:null;
+ const netDebt=balance?number(balance.totalDebt)-number(balance.cashAndCashEquivalents):null;
+ const ebitda=number(latest.ebitda),debtCalc=netDebt!==null&&ebitda>0?netDebt/ebitda:null;
+ const debt=debtToEbitda!==null?debtToEbitda:debtCalc;
+ const intCoverage=number(ratio&&ratio.interestCoverageTTM)||number(ratio&&ratio.interestCoverage);
+ const profitYears=rows.filter(x=>number(x.netIncome)>0).length;
+ const tests=[
+  {name:'ROIC',v:roic,ok:roic!==null&&roic>=.10,pass:roic!==null,show:roic===null?'Sin dato':fmt(roic*100,1)+'% · referencia ≥ 10%'},
+  {name:'Beneficio positivo',v:profitYears,ok:profitYears>=4,pass:rows.length>0,show:rows.length?profitYears+' de '+rows.length+' años disponibles':'Sin historial'},
+  {name:'Crecimiento del BPA',v:growth,ok:growth!==null&&growth>0,pass:growth!==null,show:growth===null?'No calculable':fmt(growth*100,1)+'% anualizado en la serie disponible'},
+  {name:'Deuda neta / EBITDA',v:debt,ok:debt!==null&&debt<=2,pass:debt!==null,show:debt===null?'Sin dato':fmt(debt,2)+'× · referencia ≤ 2×'},
+  {name:'Cobertura de intereses',v:intCoverage,ok:intCoverage!==null&&intCoverage>=5,pass:intCoverage!==null,show:intCoverage===null?'Sin dato':fmt(intCoverage,1)+'× · referencia ≥ 5×'}
+ ];
+ const available=tests.filter(x=>x.pass), score=available.length?Math.round(available.filter(x=>x.ok).length/available.length*100):null;
+ document.getElementById('score').textContent=score===null?'—':score;
+ document.getElementById('meter').style.width=(score||0)+'%';
+ const badge=document.getElementById('qualityBadge');badge.className='badge '+(score>=60?'good':score>=40?'warn':'bad');badge.textContent=score===null?'Datos insuficientes':score>=60?'Fundamentales prometedores':score>=40?'Lectura mixta':'Fundamentales débiles';
+ let verdict='Análisis incompleto',summary='No hay suficientes métricas para una conclusión orientativa.';
+ if(score!==null&&score>=60&&margin!==null&&margin>=.25){verdict='Pasa el filtro inicial';summary='La calidad cuantitativa es prometedora y el precio ofrece un margen estimado de al menos 25% con BPA × 12.'}
+ else if(score!==null&&score>=60&&margin!==null&&margin>=0){verdict='Calidad prometedora, margen reducido';summary='La calidad cuantitativa parece sólida, pero el precio no deja el margen de seguridad del 25% usado en esta ficha.'}
+ else if(score!==null&&score>=60&&margin!==null&&margin<0){verdict='El precio supera el valor orientativo';summary='El precio está por encima de BPA normalizado × 12. Este atajo puede no representar bien el valor intrínseco.'}
+ else if(score!==null){verdict='No supera el filtro cuantitativo';summary='Una o varias métricas no alcanzan los umbrales de esta lista. Investiga el motivo y confirma que los datos sean comparables.'}
+ document.getElementById('verdict').textContent=verdict;document.getElementById('summary').textContent=summary;
+ const criteria=document.getElementById('criteria');criteria.replaceChildren();
+ tests.forEach(t=>{const div=document.createElement('div');div.className='metric';const a=document.createElement('strong');a.textContent=t.name;const b=document.createElement('span');b.textContent=t.show;b.className=t.pass?(t.ok?'goodtxt':'badtxt'):'';div.append(a,b);criteria.append(div)});
+ const st=document.getElementById('statements');
+ if(rows.length){
+  const table=document.createElement('table');
+  table.innerHTML='<thead><tr><th>Ejercicio</th><th>Ingresos</th><th>Beneficio neto</th><th>BPA</th><th>Flujo libre</th></tr></thead>';
+  const tbody=document.createElement('tbody');
+  rows.slice(0,5).forEach(x=>{const tr=document.createElement('tr');[String(x.calendarYear||String(x.date).slice(0,4)),compact(x.revenue),compact(x.netIncome),fmt(x.eps??x.epsdiluted,2),compact(x.freeCashFlow)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});tbody.append(tr)});
+  table.append(tbody);st.replaceChildren(table);
+ }else st.textContent='El proveedor no devolvió estados de resultados para este símbolo.';
+ document.getElementById('source').innerHTML='Fuente: <a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener">Financial Modeling Prep</a> · símbolo '+esc(item.symbol)+' · '+esc(new Date().toLocaleString('es-ES'));
+ results.hidden=false;
+}
+document.getElementById('searchBtn').addEventListener('click',search);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+key.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
+})();
+</script></body></html>
